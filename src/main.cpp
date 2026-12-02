@@ -1,4 +1,4 @@
-// Metropolis Assist — click-timing assist for "Metropolis" by KZLR (ID 144560194)
+// Click Assist (originally Metropolis Assist) — per-level click-timing assist, works on every level
 //
 // Gimmick: the cube has a blue orb attached for the whole level, so EVERY press does
 // something (jump on ground, gravity flip in the air). That means a generic "buffer until
@@ -25,7 +25,9 @@
 
 using namespace geode::prelude;
 
+// Metropolis's recording from v1 was saved under this key; it is still read (never erased).
 static constexpr int METROPOLIS_ID = 144560194;
+static constexpr char const* LEGACY_METROPOLIS_KEY = "metropolis-targets";
 
 namespace {
 
@@ -53,14 +55,29 @@ struct AssistState {
 
 // Stored in the mod's saved values (no file paths needed: Geode v6 swapped
 // std::filesystem for its own fs types).
-void loadTargets() {
-    g.targets = Mod::get()->getSavedValue<std::vector<float>>("metropolis-targets", {});
+// One recording per level. Online levels are keyed by ID; editor/local levels (ID 0) by name.
+std::string levelKey(GJGameLevel* level) {
+    int id = level->m_levelID.value();
+    if (id > 0) return fmt::format("targets-{}", id);
+    return fmt::format("targets-local-{}", std::string(level->m_levelName));
+}
+
+void loadTargets(GJGameLevel* level) {
+    auto key = levelKey(level);
+    auto mod = Mod::get();
+    if (mod->hasSavedValue(key)) {
+        g.targets = mod->getSavedValue<std::vector<float>>(key, {});
+    } else if (level->m_levelID.value() == METROPOLIS_ID) {
+        g.targets = mod->getSavedValue<std::vector<float>>(LEGACY_METROPOLIS_KEY, {});
+    } else {
+        g.targets.clear();
+    }
     std::sort(g.targets.begin(), g.targets.end());
 }
 
-void saveTargets(std::vector<float> xs) {
+void saveTargets(GJGameLevel* level, std::vector<float> xs) {
     std::sort(xs.begin(), xs.end());
-    Mod::get()->setSavedValue("metropolis-targets", xs);
+    Mod::get()->setSavedValue(levelKey(level), xs);
     g.targets = std::move(xs);
 }
 
@@ -69,7 +86,7 @@ bool recordMode() { return Mod::get()->getSettingValue<std::string>("mode") == "
 int windowTicks() { return static_cast<int>(Mod::get()->getSettingValue<int64_t>("window-ticks")); }
 
 bool activeIn(PlayLayer* pl) {
-    return pl && enabled() && pl->m_level && pl->m_level->m_levelID.value() == METROPOLIS_ID;
+    return pl && enabled() && pl->m_level;
 }
 
 // Skip any targets the player has already passed.
@@ -88,11 +105,7 @@ class $modify(MAPlayLayer, PlayLayer) {
         g.resetRun();
         g.recording.clear();
         if (activeIn(this)) {
-            loadTargets();
-            if (!recordMode() && g.targets.empty()) {
-                Notification::create("Metropolis Assist: no recorded run yet, switch to Record mode first",
-                                     NotificationIcon::Warning)->show();
-            }
+            loadTargets(m_level);  // no recording for this level = assist does nothing here
         }
         return true;
     }
@@ -116,9 +129,9 @@ class $modify(MAPlayLayer, PlayLayer) {
 
     void levelComplete() {
         if (activeIn(this) && recordMode() && !g.recording.empty()) {
-            saveTargets(g.recording);
+            saveTargets(m_level, g.recording);
             Notification::create(
-                fmt::format("Metropolis Assist: saved {} clicks. Switch to Assist mode.", g.targets.size()),
+                fmt::format("Click Assist: saved {} clicks for this level.", g.targets.size()),
                 NotificationIcon::Success)->show();
         }
         PlayLayer::levelComplete();

@@ -1,6 +1,6 @@
-# Metropolis Assist (Geode mod)
+# Click Assist (Geode mod)
 
-This mod snaps early clicks onto recorded timings, but only in **Metropolis** by KZLR (ID 144560194).
+This mod snaps early clicks onto recorded timings. It works on every level, with one recording saved per level. Your old Metropolis recording from v1.0 is kept.
 
 ## Before building
 In `mod.json`, `"geode"` is set to 6.0.0 and `"gd"` to 2.2091. If your in-game versions differ, change them to match.

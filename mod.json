@@ -4,10 +4,10 @@
 		"win": "2.2091"
 	},
 	"id": "local.metropolis-assist",
-	"name": "Metropolis Assist",
-	"version": "v1.0.0",
+	"name": "Click Assist",
+	"version": "v1.1.0",
 	"developer": "You",
-	"description": "Snaps early clicks onto recorded timings in Metropolis (ID 144560194).",
+	"description": "Snaps early clicks onto recorded timings, per level.",
 	"settings": {
 		"enabled": {
 			"type": "bool",
