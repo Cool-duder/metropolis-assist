@@ -1,0 +1,34 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091"
+	},
+	"id": "local.metropolis-assist",
+	"name": "Metropolis Assist",
+	"version": "v1.0.0",
+	"developer": "You",
+	"description": "Snaps early clicks onto recorded timings in Metropolis (ID 144560194).",
+	"settings": {
+		"enabled": {
+			"type": "bool",
+			"name": "Enabled",
+			"default": true
+		},
+		"mode": {
+			"type": "string",
+			"name": "Mode",
+			"description": "record = log a clean run; assist = snap early clicks onto it",
+			"default": "record",
+			"one-of": ["record", "assist"]
+		},
+		"window-ticks": {
+			"type": "int",
+			"name": "Early window (ticks @240tps)",
+			"description": "How many ticks early a click can be and still get snapped. 4 = ~16.7 ms.",
+			"default": 4,
+			"min": 1,
+			"max": 12,
+			"control": { "slider": true, "arrows": true }
+		}
+	}
+}
