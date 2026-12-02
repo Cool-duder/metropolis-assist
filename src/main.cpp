@@ -83,8 +83,8 @@ void skipPassedTargets(float x) {
 } // namespace
 
 class $modify(MAPlayLayer, PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
         g.resetRun();
         g.recording.clear();
         if (activeIn(this)) {
